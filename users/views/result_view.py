@@ -22,7 +22,12 @@ import io, csv, pandas as pd
 @login_required(login_url='index')
 def get_print_result_view(request):
   
-    sessions = Setting.objects.all().distinct('session').order_by('-session')
+    seen_sessions = set()
+    sessions = []
+    for s in Setting.objects.all().order_by('-session'):
+        if s.session not in seen_sessions:
+            seen_sessions.add(s.session)
+            sessions.append(s)
     programmes = Programme.objects.all().order_by('programme_code')
     # if request.user.programme:
     #     programmes = request.user.programme.split(',')
@@ -223,10 +228,16 @@ def get_broadsheet_or_summary_for_print(request):
                 status=request.POST.get('group').upper()).order_by('matric_number')
                 if row.reg_student_related.all().count()>0]
                 
-               unique_courses = Registration.objects.filter(session_id=request.POST.get('session'), deleted='N', semester=request.POST.get('semester'),
+               unique_courses = list(Registration.objects.filter(session_id=request.POST.get('session'), deleted='N', semester=request.POST.get('semester'),
                 matric_number_fk__in=[mats['matric_number'] for mats in stud_reg]).values('course_code',
-                'unit','status').distinct('course_code')
-               course_desc = [{'course_code':course.course_code, 'course_title':course.course_title} for course in Course.objects.filter(course_code__in=[el['course_code'] for el in unique_courses]).order_by('course_code').distinct('course_code')]
+                'unit','status').distinct())
+               unique_courses = get_formatted_header_query(unique_courses)
+               seen_course_codes = set()
+               course_desc = []
+               for course in Course.objects.filter(course_code__in=[el['course_code'] for el in unique_courses]).order_by('course_code'):
+                   if course.course_code not in seen_course_codes:
+                       seen_course_codes.add(course.course_code)
+                       course_desc.append({'course_code':course.course_code, 'course_title':course.course_title})
                
                 
                return render(request, 'user/master_sheet.html', context={'data':get_broadsheet_table(stud_reg, unique_courses, course_desc,prev_level, request,get_programme)})

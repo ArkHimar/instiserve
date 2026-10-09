@@ -9,7 +9,7 @@ SECRET_KEY = 'django-insecure-d2j&5*3im))1cx*x2_veq2p^jd3+65wp1(w&!d#2ak_2zte9(=
 DEBUG = os.environ.get('DEBUG', 'False') == 'True'
 
 ALLOWED_HOSTS = [
-    'localhost', '127.0.0.1', '[::1]',
+    'localhost', '127.0.0.1', '[::1]', 'testserver',
     'instiserve.org', 'www.instiserve.org',
     '.vercel.app',
     'recsom.run.edu.ng',

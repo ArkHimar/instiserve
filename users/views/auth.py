@@ -187,7 +187,12 @@ def lecturer_page(request):
 def lecturer_course_page(request):
     
     curr_semester = session_semester_config()
-    lec_course= LecturerCourse.objects.select_related('lecturer','settings').filter(settings=curr_semester.id).distinct('lecturer')
+    lec_course = []
+    _seen_lecturers = set()
+    for lc in LecturerCourse.objects.select_related('lecturer','settings').filter(settings=curr_semester.id).order_by('lecturer__email'):
+        if lc.lecturer_id not in _seen_lecturers:
+            _seen_lecturers.add(lc.lecturer_id)
+            lec_course.append(lc)
     return render(request, 'user/lecturer_courses_in_dpt_in_semester.html', context={'roles':lec_course})
 
 

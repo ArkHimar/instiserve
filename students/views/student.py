@@ -31,7 +31,12 @@ def get_student_page(request):
 @login_required(login_url='index')
 def get_registration_page(request):
     registrations = Registration.objects.prefetch_related('matric_number_fk','last_updated_by').order_by('-id')
-    settings = Setting.objects.distinct('session')
+    settings = []
+    _seen_sessions = set()
+    for s in Setting.objects.all().order_by('-session'):
+        if s.session not in _seen_sessions:
+            _seen_sessions.add(s.session)
+            settings.append(s)
     Unique_currs = [row['course_code'] for row in Curriculum.objects.all().values('course_code')]
     return render(request, 'registration.html', {'registrations':registrations[:1000], 'reg_count':registrations.count,
                                                   'settings':settings, 'Unique_currs':set(Unique_currs)})
