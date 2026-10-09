@@ -1,0 +1,24 @@
+# Local virtualenv (Vercel installs requirements.txt itself)
+venv/
+ENV/
+
+# Bytecode caches
+__pycache__/
+*.py[cod]
+
+# Local database (use Vercel Postgres / external DB in production)
+db.sqlite3
+*.sqlite3
+
+# One-off migration helpers, not part of the app
+convert_dump.py
+sqlite_import.sql
+
+# Logs
+logs/
+*.log
+
+# OS / editor noise
+.DS_Store
+.vscode/
+.idea/
