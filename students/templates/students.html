@@ -1,0 +1,319 @@
+{% extends 'layouts/master.html' %} {% load static %} {% block title %} ::
+RECSOM Result - Students :: {% endblock title %} {% block content %}
+
+<div id="mytask-layout" class="theme-indigo">
+  {% include 'partials/sidebar.html' %}
+  <div class="main px-lg-4 px-md-4">
+    {% include 'partials/navbar.html' %}
+    <div class="body d-flex py-lg-3 py-md-2">
+      <div class="container-xxl">
+        <div class="row align-items-center">
+          <div class="border-0 mb-4">
+            <div
+              class="card-header py-3 no-bg bg-transparent d-flex align-items-center px-0 justify-content-between border-bottom flex-wrap"
+            >
+              <h3 class="fw-bold mb-0">Students ({{stud_count}})</h3>
+              <button
+                data-bs-toggle="modal"
+                data-bs-target="#students"
+                class="btn btn-primary"
+              >
+                Add Students
+              </button>
+            </div>
+          </div>
+        </div>
+        <!-- Row end  -->
+        <div class="row clearfix g-3">
+          <div class="col-sm-12">
+            <div class="card mb-3">
+              <div class="card-body">
+                <table
+                  id="myProjectTable"
+                  class="table table-hover align-middle mb-0"
+                  style="width: 100%"
+                >
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Matric</th>
+                      <th>Fullname</th>
+                      <th>Programme</th>
+                      <th>Level</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for student in students %}
+                    <tr>
+                      <td>
+                        <span class="fw-bold">{{forloop.counter}}</span>
+                      </td>
+
+                      <td>
+                        <span class="fw-bold ms-1">
+                          {{student.matric_number}}</span
+                        >
+                      </td>
+
+                      <td>
+                        <span class="fw-bold ms-1">
+                          {{student.surname}} {{student.firstname}}
+                          {{student.othername}}</span
+                        >
+                      </td>
+                      <td>{{student.programme}}</td>
+                      <td>{{student.current_level}}</td>
+                      <td>
+                        <div
+                          class="btn-group"
+                          role="group"
+                          aria-label="Basic outlined example"
+                        >
+                          <button
+                            type="button"
+                            data-stud_id="{{student.id}}"
+                            data-surname="{{student.surname}}"
+                            data-firstname="{{student.firstname}}"
+                            data-othername="{{student.othername}}"
+                            data-email_edit="{{student.email}}"
+                            data-phone_edit="{{student.phone}}"
+                            data-sex_edit="{{student.sex}}"
+                            data-programme="{{student.programme}}"
+                            data-level="{{student.current_level}}"
+                            data-matric="{{student.matric_number}}"
+                            class="btn btn-outline-secondary edit_stud"
+                          >
+                            <i class="icofont-edit text-success"></i>
+                          </button>
+                          <button
+                            type="button"
+                            class="btn btn-outline-secondary delete_stud"
+                          >
+                            <i class="icofont-ui-delete text-danger"></i>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add students-->
+<div class="modal fade" id="students" tabindex="-1" aria-hidden="true">
+  <div
+    class="modal-dialog modal-dialog-centered modal-md modal-dialog-scrollable"
+  >
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold" id="studentsLabel">Add Student(s)</h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+          aria-label="Close"
+        ></button>
+      </div>
+      <div class="modal-body">
+        <div class="deadline-form">
+          <form id="form_student_upload" method="post">
+            <h6 style="color: red">Note: You can only upload students per programme</h6>
+            <h5>
+              <a
+                href="{% url 'download-csv-format-for-student' %}"
+                style="color: red"
+              >
+                Download format here</a
+              >
+            </h5>
+            
+            <div class="mb-3">
+              <label for="programme" class="form-label">Programme</label>
+              <select class="form-select" name="prog_id" id="programme" required>
+                <option value="">Select Programme</option>
+                {% for prog in progs %}
+                <option value="{{prog.id}}">{{prog.programme}} ({{prog.certificate_awarded_code}})</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="mb-3">
+              <label for="student_upload" class="form-label">Upload File</label>
+              <input
+                type="file"
+                class="form-control"
+                id="student_upload"
+                name="student_upload"
+                required
+              />
+              <input type="text" name="post_type" value="MASS" hidden />
+            </div>
+            <button
+              type="submit"
+              id="btn_student_upload"
+              class="btn btn-secondary"
+            >
+              Upload
+            </button>
+          </form>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Edit students-->
+<div class="modal fade" id="edit_students" tabindex="-1" aria-hidden="true">
+  <div
+    class="modal-dialog modal-dialog-centered modal-md modal-dialog-scrollable"
+  >
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold" id="edit_studentsLabel">
+          Edit Student
+        </h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+          aria-label="Close"
+        ></button>
+      </div>
+      <div class="modal-body">
+        <div class="deadline-form">
+          <form method="post" id="form_edit_student">
+            <input
+                type="text"
+                id="stud_id"
+                name="stud_id"
+                hidden
+              />
+            <div class="mb-3">
+              <label for="matric_number" class="form-label"
+                >Matric Number</label
+              >
+              <input
+                type="text"
+                class="form-control"
+                id="matric_number"
+                name="matric_number"
+                disabled
+              />
+            </div>
+            <div class="mb-3">
+              <label for="surname" class="form-label">Surname</label>
+              <input
+                type="text"
+                class="form-control"
+                id="surname"
+                name="surname"
+              />
+            </div>
+            <div class="mb-3">
+              <label for="firstname" class="form-label">First name</label>
+              <input
+                type="text"
+                class="form-control"
+                id="firstname"
+                name="firstname"
+              />
+            </div>
+            <div class="mb-3">
+              <label for="othername" class="form-label">Other name</label>
+              <input
+                type="text"
+                class="form-control"
+                id="othername"
+                name="othername"
+              />
+            </div>
+            <div class="mb-3">
+              <label for="email_edit" class="form-label">Email</label>
+              <input
+                type="text"
+                class="form-control"
+                id="email_edit"
+                name="email_edit"
+              />
+            </div>
+            <div class="mb-3">
+              <label for="phone_edit" class="form-label">Phone</label>
+              <input
+                type="text"
+                class="form-control"
+                id="phone_edit"
+                name="phone_edit"
+              />
+            </div>
+            <div class="row g-3 mb-3">
+              <div class="col-sm-6">
+                <label for="sex_edit" class="form-label">Gender</label>
+                <select class="form-select" name="sex_edit" id="sex_edit">
+                  <option value="">Select Gender</option>
+                  <option value="M">Male</option>
+                  <option value="F">Female</option>
+                </select>
+              </div>
+              <div class="col-sm-6">
+                <label for="level" class="form-label">Level</label>
+                <select class="form-select" name="level" id="level">
+                  <option value="100">100</option>
+                  <option value="200">200</option>
+                  <option value="300">300</option>
+                  <option value="400">400</option>
+                  <option value="400">500</option>
+                  <option value="400">600</option>
+                  <option value="400">700</option>
+                  <option value="400">800</option>
+                </select>
+              </div>
+             
+            </div>
+            <div class="mb-3">
+              <label for="programme" class="form-label">Programme</label>
+              <select class="form-select" name="prog_id" id="programme">
+                {% for prog in progs %}
+                <option value="{{prog.id}}">{{prog.programme}}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <button
+              type="submit"
+              id="btn_edit_student"
+              class="btn btn-secondary"
+            >
+              Update
+            </button>
+          </form>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="{% static 'js/apexcharts.bundle.js' %}"></script>
+<script src="{% static 'js/dataTables.bundle.js' %}"></script>
+
+<!-- Jquery Page Js -->
+<script src="{% static 'js/template.js' %}"></script>
+<script src="{% static 'js/index.js' %}"></script>
+<script src="{% static 'js/functions.js' %}"></script>
+
+{% endblock content %}

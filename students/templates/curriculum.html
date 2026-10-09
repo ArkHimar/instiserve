@@ -1,0 +1,271 @@
+{% extends 'layouts/master.html' %} {% load static %} {% block title %} ::
+RECSOM Result - Curriculum :: {% endblock title %} {% block content %}
+
+<div id="mytask-layout" class="theme-indigo">
+  {% include 'partials/sidebar.html' %}
+  <div class="main px-lg-4 px-md-4">
+    {% include 'partials/navbar.html' %}
+    <div class="body d-flex py-lg-3 py-md-2">
+      <div class="container-xxl">
+        <div class="row align-items-center">
+          <div class="border-0 mb-4">
+            <div
+              class="card-header py-3 no-bg bg-transparent d-flex align-items-center px-0 justify-content-between border-bottom flex-wrap"
+            >
+              <h3 class="fw-bold mb-0">Curriculum ({{curr_count}})</h3>
+              <button
+                data-bs-toggle="modal"
+                data-bs-target="#curriculum"
+                class="btn btn-primary"
+              >
+                Add Curriculum
+              </button>
+            </div>
+          </div>
+        </div>
+        <!-- Row end  -->
+        <div class="row clearfix g-3">
+          <div class="col-sm-12">
+            <div class="card mb-3">
+              <div class="card-body">
+                <table
+                  id="myProjectTable"
+                  class="table table-hover align-middle mb-0"
+                  style="width: 100%"
+                >
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Course code</th>
+                      <th>Programme</th>
+                      <th>Semester</th>
+                      <th>Status</th>
+                      <th>Level</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for curr in currs %}
+                    <tr>
+                      <td>
+                        <span class="fw-bold">{{forloop.counter}}</span>
+                      </td>
+
+                      <td>
+                        <span class="fw-bold ms-1"> {{curr.course_code}}</span>
+                      </td>
+
+                      <td>
+                        <span class="fw-bold ms-1"> {{curr.programme}}</span>
+                      </td>
+                      <td>{{curr.semester}}</td>
+                      <td>{{curr.status}}</td>
+                      <td>{{curr.level}}</td>
+                      <td>
+                        <div
+                          class="btn-group"
+                          role="group"
+                          aria-label="Basic outlined example"
+                        >
+                          <button
+                            type="button"
+                            data-curr_id="{{curr.id}}"
+                            data-prog_edit="{{curr.programme.id}}"
+                            data-course_code="{{curr.course_code}}"
+                            data-semester="{{curr.semester}}"
+                            data-status="{{curr.status}}"
+                            data-level="{{curr.level}}"
+                            class="btn btn-outline-secondary edit_curr"
+                          >
+                            <i class="icofont-edit text-success"></i>
+                          </button>
+                          <button
+                            type="button"
+                            class="btn btn-outline-secondary delete_curr"
+                          >
+                            <i class="icofont-ui-delete text-danger"></i>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add curriculum-->
+<div class="modal fade" id="curriculum" tabindex="-1" aria-hidden="true">
+  <div
+    class="modal-dialog modal-dialog-centered modal-md modal-dialog-scrollable"
+  >
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold" id="curriculumLabel">
+          Upload Curriculum
+        </h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+          aria-label="Close"
+        ></button>
+      </div>
+      <div class="modal-body">
+        <div class="deadline-form">
+          <form method="post" id="form_add_curriculum">
+            <h3>
+              <a
+                href="{% url 'download-csv-format-for-curriculum' %}"
+                style="color: red"
+              >
+                Download format here</a
+              >
+            </h3>
+            <div class="mb-3">
+              <label for="prog_id" class="form-label">Programme</label>
+              <select class="form-select" name="prog_id" id="prog_id" required>
+                <option value="">Select Programme</option>
+                {% for prog in progs %}
+                <option value="{{prog.id}}">{{prog.programme}} ({{prog.certificate_awarded_code}})</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="mb-3">
+              <label for="courses_upload" class="form-label">Upload File</label>
+              <input
+                type="file"
+                class="form-control"
+                id="courses_upload"
+                name="curriculum_file"
+                required
+              />
+            </div>
+            <input type="text" name="post_type" value="MASS" hidden />
+            <button
+              type="submit"
+              id="btn_add_curriculum"
+              class="btn btn-secondary"
+            >
+              Upload
+            </button>
+          </form>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Edit curriculum-->
+<div class="modal fade" id="edit_curriculum" tabindex="-1" aria-hidden="true">
+  <div
+    class="modal-dialog modal-dialog-centered modal-md modal-dialog-scrollable"
+  >
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold" id="edit_curriculumLabel">
+          Edit Curriculum
+        </h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+          aria-label="Close"
+        ></button>
+      </div>
+      <div class="modal-body">
+        <div class="deadline-form">
+          <form method="post" id="form_edit_curriculum">
+              <input
+                type="text"
+                id="curr_id"
+                name="curr_id"
+                hidden
+              />
+            <div class="mb-3">
+              <label for="course_code" class="form-label">Course Code</label>
+              <input
+                type="text"
+                class="form-control"
+                id="course_code"
+                name="course_code"
+              />
+            </div>
+            <div class="mb-3">
+              <label for="programme_edit" class="form-label">Programme</label>
+              <select class="form-select" name="prog_id" id="programme_edit">
+                <option value=""></option>
+                {% for prog in progs %}
+                <option value="{{prog.id}}">{{prog.programme}} ({{prog.certificate_awarded_code}})</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="row g-3 mb-3">
+              <div class="col-sm-4">
+                <label for="level" class="form-label">Level</label>
+                <select class="form-select" name="level" id="level">
+                  <option value="100">100</option>
+                  <option value="200">200</option>
+                  <option value="300">300</option>
+                  <option value="400">400</option>
+                  <option value="500">500</option>
+                  <option value="600">600</option>
+                  <option value="700">700</option>
+                  <option value="800">800</option>
+                </select>
+              </div>
+              <div class="col-sm-4">
+                <label for="semester" class="form-label">Semester</label>
+                <select class="form-select" name="semester" id="semester">
+                  <option value="1">First</option>
+                  <option value="2">Second</option>
+                  <option value="3">Third</option>
+                </select>
+              </div>
+              <div class="col-sm-4">
+                <label for="status" class="form-label">Status</label>
+                <select class="form-select" name="status" id="status">
+                  <option value="E">Elective</option>
+                  <option value="C">Compulsory</option>
+                </select>
+              </div>
+            </div>
+            <button
+              type="submit"
+              id="btn_edit_curriculum"
+              class="btn btn-secondary"
+            >
+              Update
+            </button>
+          </form>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="{% static 'js/apexcharts.bundle.js' %}"></script>
+<script src="{% static 'js/dataTables.bundle.js' %}"></script>
+
+<!-- Jquery Page Js -->
+<script src="{% static 'js/template.js' %}"></script>
+<script src="{% static 'js/index.js' %}"></script>
+<script src="{% static 'js/functions.js' %}"></script>
+
+{% endblock content %}

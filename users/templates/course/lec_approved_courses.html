@@ -1,0 +1,89 @@
+{% extends 'layouts/master.html' %}
+{% load static %}
+{% block title %} :: RECSOM Result - Courses :: {% endblock title %}
+
+
+
+{% block content %}
+
+    <div id="mytask-layout" class="theme-indigo">
+        {% include 'partials/sidebar.html' %}
+        <div class="main px-lg-4 px-md-4">
+            {% include 'partials/navbar.html' %}
+            <div class="body d-flex py-lg-3 py-md-2">
+                <div class="container-xxl">
+                    <div class="row align-items-center">
+                        <div class="border-0 mb-4">
+                            <div class="card-header py-3 no-bg bg-transparent d-flex align-items-center px-0 justify-content-between border-bottom flex-wrap">
+                                <h3 class="fw-bold mb-0">Approved Courses ({{count}})</h3>
+                            </div>
+                        </div>
+                    </div> <!-- Row end  -->
+                    <div class="row clearfix g-3">
+                      <div class="col-sm-12">
+                            <div class="card mb-3">
+                                <div class="card-body">
+                                    <table id="myProjectTable" class="table table-hover align-middle mb-0" style="width:100%">
+                                        <thead>
+                                            <tr>
+                                                <th>#</th>
+                                                <th>Course code</th> 
+                                                <th>Course title</th> 
+                                                <th>Unit</th>   
+                                                <th>Status</th>   
+                                                <th>Actions</th>  
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for course in p_courses_lec %}
+                                            <tr>
+                                                <td>
+                                                    <span class="fw-bold">{{forloop.counter}}</span>
+                                                </td>
+                                                
+                                               <td>
+                                                   <span class="fw-bold ms-1"> {{course.course_code}}</span>
+                                               </td>
+                                               
+                                               <td>
+                                                <span class="fw-bold ms-1"> {{course.course_title}}</span>
+                                               </td>
+                                               <td>
+                                                {{course.unit}}
+                                               </td>
+                                               <td>
+                                                    {{course.status}}
+                                               </td>
+                                                <td>
+                                                    <form action="get_student_reg" method="post">
+                                                        {% csrf_token %}
+                                                        <input type="text" value="{{course.course_code}}" name="course_code" id="course_code" hidden>
+                                                        <div class="btn-group" role="group" aria-label="Basic outlined example">
+                                                            
+                                                            <button type="submit" class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="">get reg <i class="icofont-eye-open text-success"></i></button>
+                                                            
+                                                        </div>
+                                                    </form>
+                                                </td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                      </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{% static 'js/apexcharts.bundle.js' %}"></script>
+    <script src="{% static 'js/dataTables.bundle.js' %}"></script>
+
+
+    <!-- Jquery Page Js -->
+    <script src="{% static 'js/template.js' %}"></script>
+    <script src="{% static 'js/index.js' %}"></script>
+
+{% endblock content %}

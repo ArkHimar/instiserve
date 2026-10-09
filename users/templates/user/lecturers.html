@@ -1,0 +1,327 @@
+{% extends 'layouts/master.html' %} {% load static %} {% block title %} ::
+RECSOM Result - Courses :: {% endblock title %} {% block content %}
+
+<div id="mytask-layout" class="theme-indigo">
+  {% include 'partials/sidebar.html' %}
+  <div class="main px-lg-4 px-md-4">
+    {% include 'partials/navbar.html' %}
+    <div class="body d-flex py-lg-3 py-md-2">
+      <div class="container-xxl">
+        <div class="row align-items-center">
+          <div class="border-0 mb-4">
+            <div
+              class="card-header py-3 no-bg bg-transparent d-flex align-items-center px-0 justify-content-between border-bottom flex-wrap"
+            >
+              <h3 class="fw-bold mb-0">Lecturers ({{lect_count}})</h3>
+              <button
+                data-bs-toggle="modal"
+                data-bs-target="#courses"
+                class="btn btn-primary"
+              >
+                Add Lecturer
+              </button>
+            </div>
+          </div>
+        </div>
+        <!-- Row end  -->
+        <div class="row clearfix g-3">
+          <div class="col-sm-12">
+            <div class="card mb-3">
+              <div class="card-body">
+                <table
+                  id="myProjectTable"
+                  class="table table-hover align-middle mb-0"
+                  style="width: 100%"
+                >
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Name</th>
+                      <th>Role</th>
+                      <th>Programme</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for lec in lecturers %}
+                    <tr>
+                      <td>
+                        <span class="fw-bold">{{forloop.counter}}</span>
+                      </td>
+
+                      <td>
+                        <span class="fw-bold ms-1">
+                          {{lec.surname}} {{lec.firstname}}</span
+                        >
+                      </td>
+
+                      <td>
+                        <span class="fw-bold ms-1">
+                          {{lec.role}}</span
+                        >
+                      </td>
+                      <td>{{lec.programme}}</td>
+                      <td>
+                        <div
+                          class="btn-group"
+                          role="group"
+                          aria-label="Basic outlined example"
+                        >
+                          <button
+                            type="button"
+                            data-userid="{{lec.id}}"
+                            data-firstname="{{lec.firstname}}"
+                            data-surname="{{lec.surname}}"
+                            data-othername="{{lec.othername}}"
+                            data-role="{{lec.role}}"
+                            data-prog="{{lec.programme.id}}"
+                            class="btn btn-outline-secondary edit_lect"
+                          >
+                            <i class="icofont-edit text-success"></i>
+                          </button>
+                          <button
+                            type="button"
+                            class="btn btn-outline-secondary delete_lecturer"
+                          >
+                            <i class="icofont-ui-delete text-danger"></i>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add Lecturer-->
+<div class="modal fade" id="courses" tabindex="-1" aria-hidden="true">
+  <div
+    class="modal-dialog modal-dialog-centered modal-md modal-dialog-scrollable"
+  >
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold" id="coursesLabel">Add Lecturer(s)</h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+          aria-label="Close"
+        ></button>
+      </div>
+      <div class="modal-body">
+        <div class="deadline-form">
+          <form method="post" id="form_add_lecturer">
+            <div class="row g-3 mb-3">
+                <div class="col-sm-4">
+                  <label for="surname" class="form-label">Surname</label>
+                      <input
+                        type="text"
+                        class="form-control"
+                        id="surname"
+                        name="surname"
+                        required
+                      />
+                </div>
+                <div class="col-sm-4">
+                  <label for="firstname" class="form-label">Firstname</label>
+                      <input
+                        type="text"
+                        class="form-control"
+                        id="firstname"
+                        name="firstname"
+                        required
+                      />
+                </div>
+                <div class="col-sm-4">
+                    <label for="othername" class="form-label">Othername</label>
+                      <input
+                        type="text"
+                        class="form-control"
+                        id="othername"
+                        name="othername"
+                        required
+                      />
+                </div>
+            </div>
+            <div class="row g-3 mb-3">
+                <div class="col-sm-6">
+                    <label for="email" class="form-label">Email</label>
+                      <input
+                        type="email"
+                        class="form-control"
+                        id="email"
+                        name="email"
+                        required
+                      />
+                </div>
+                <div class="col-sm-6">
+                    <label for="password" class="form-label">Password</label>
+                      <input
+                        type="password"
+                        class="form-control"
+                        id="password"
+                        name="password"
+                        required
+                      />
+                      <input type="hidden" name="post_type" value="SINGLE">
+                </div>
+            </div>
+            <div class="row g-3 mb-3">
+              <div class="col-sm-6">
+                <label for="role" class="form-label">Role</label>
+                <select class="form-select" name="role" id="role" required>
+                  <option value="">Select Role</option>
+                  <option value="LECTURER">Lecturer</option>
+                  <option value="ADMIN">Admin User</option>
+                </select>
+              </div>
+              <div class="col-sm-6">
+                <label for="programme" class="form-label">Programme</label>
+                <select class="form-select" name="prog_id" id="programme" required>
+                  <option value="">Select Programme</option>
+                  {% for prog in progs%}
+                  <option value="{{prog.id}}">{{prog.programme}} ({{prog.certificate_awarded_code}})</option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+            <button type="submit" id="btn_add_lecturer" class="btn btn-secondary">
+              Create
+            </button>
+          </form>
+          <!--<hr />-->
+          <!--<form id="form_lecturer_upload" method="post">-->
+          <!--  <div class="mb-3">-->
+          <!--    <label for="lecturers_upload" class="form-label">Upload File</label>-->
+          <!--    <input-->
+          <!--      type="file"-->
+          <!--      class="form-control"-->
+          <!--      id="lecturers_upload"-->
+          <!--      name="lecturers_upload"-->
+          <!--    />-->
+          <!--    <input type="hidden" name="type" value="MASS"/>-->
+          <!--  </div>-->
+          <!--  <button-->
+          <!--    type="submit"-->
+          <!--    id="btn_lecturer_upload"-->
+          <!--    class="btn btn-secondary"-->
+          <!--  >-->
+          <!--    Upload-->
+          <!--  </button>-->
+          <!--</form>-->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Edit lecturer-->
+<div class="modal fade" id="edit_lecturer" tabindex="-1" aria-hidden="true">
+  <div
+    class="modal-dialog modal-dialog-centered modal-md modal-dialog-scrollable"
+  >
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold" id="edit_lecturerLabel">Edit Lecturer</h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+          aria-label="Close"
+        ></button>
+      </div>
+      <div class="modal-body">
+        <div class="deadline-form">
+          <form method="post" id="form_edit_lecturer">
+            <div class="row g-3 mb-3">
+                <div class="col-sm-4">
+                  <label for="surname_edit" class="form-label">Surname</label>
+                      <input
+                        type="text"
+                        class="form-control"
+                        id="surname_edit"
+                        name="surname"
+                        required
+                      />
+                </div>
+                <div class="col-sm-4">
+                  <label for="firstname_edit" class="form-label">Firstname</label>
+                      <input
+                        type="text"
+                        class="form-control"
+                        id="firstname_edit"
+                        name="firstname"
+                        required
+                      />
+                </div>
+                <div class="col-sm-4">
+                    <label for="othername_edit" class="form-label">Othername</label>
+                      <input
+                        type="text"
+                        class="form-control"
+                        id="othername_edit"
+                        name="othername"
+                        required
+                      />
+                      <input type="hidden" name="user_id" id="userid"/>
+                </div>
+            </div>
+            <div class="row g-3 mb-3">
+              <div class="col-sm-6">
+                <label for="role_edit" class="form-label">Role</label>
+                <select class="form-select" name="role" id="role_edit">
+                  <option value="">Select Role</option>
+                  <option value="LECTURER">Lecturer</option>
+                  <option value="ADMIN">Admin User</option>
+                </select>
+              </div>
+              <div class="col-sm-6">
+                <label for="prog_edit" class="form-label">Programme</label>
+                <select class="form-select" name="prog_id" id="prog_edit">
+                  <option value="">Select Programme</option>
+                  {% for prog in progs%}
+                  <option value="{{prog.id}}">{{prog.programme}} ({{prog.certificate_awarded_code}})</option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+            <button
+              type="submit"
+              id="btn_edit_lecturer"
+              class="btn btn-secondary"
+            >
+              Update
+            </button>
+          </form>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="{% static 'js/apexcharts.bundle.js' %}"></script>
+<script src="{% static 'js/dataTables.bundle.js' %}"></script>
+
+<!-- Jquery Page Js -->
+<script src="{% static 'js/template.js' %}"></script>
+<script src="{% static 'js/index.js' %}"></script>
+<script src="{% static 'js/functions.js' %}"></script>
+
+{% endblock content %}

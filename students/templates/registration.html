@@ -1,0 +1,427 @@
+{% extends 'layouts/master.html' %} {% load static %} {% block title %} ::
+RECSOM Result - Registration :: {% endblock title %} {% block content %}
+
+<div id="mytask-layout" class="theme-indigo">
+  {% include 'partials/sidebar.html' %}
+  <div class="main px-lg-4 px-md-4">
+    {% include 'partials/navbar.html' %}
+    <div class="body d-flex py-lg-3 py-md-2">
+      <div class="container-xxl">
+        <div class="row align-items-center">
+          <div class="border-0 mb-4">
+            <div
+              class="card-header py-3 no-bg bg-transparent d-flex align-items-center px-0 justify-content-between border-bottom flex-wrap"
+            >
+              <h3 class="fw-bold mb-0">Registration ({{reg_count}})</h3>
+              <button
+                data-bs-toggle="modal"
+                data-bs-target="#registration"
+                class="btn btn-primary"
+              >
+                Upload Registration
+              </button>
+            </div>
+              <button
+                style="color:white"
+                data-bs-toggle="modal"
+                data-bs-target="#upload_score"
+                class="btn btn-danger"
+              >
+                Upload score
+              </button>
+          </div>
+        </div>
+        <!-- Row end  -->
+        <div class="row clearfix g-3">
+          <div class="col-sm-12">
+            <div class="card mb-3">
+              <div class="card-body">
+                <table
+                  id="myProjectTable"
+                  class="table table-hover align-middle mb-0"
+                  style="width: 100%"
+                >
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Matric</th>
+                      <th>Course Code</th>
+                      <th>Score</th>
+                      <th>Grade</th>
+                      <th>Status</th>
+                      <th>Semester</th>
+                      <th>Session</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for registration in registrations %}
+                    <tr>
+                      <td>
+                        <span class="fw-bold">{{forloop.counter}}</span>
+                      </td>
+
+                      <td>
+                        <span class="fw-bold ms-1">
+                          {{registration.matric_number_fk}}</span
+                        >
+                      </td>
+
+                      <td>
+                        <span class="fw-bold ms-1">
+                          {{registration.course_code}}</span
+                        >
+                      </td>
+                      <td>{{registration.score}}</td>
+                      <td>{{registration.grade}}</td>
+                      <td>{{registration.status}}</td>
+                      <td>{{registration.semester}}</td>
+                      <td>{{registration.session_id}}</td>
+                      <td>
+                        <div
+                          class="btn-group"
+                          role="group"
+                          aria-label="Basic outlined example"
+                        >
+                          <button
+                            type="button"
+                            data-reg_id="{{registration.id}}"
+                            data-matric_number="{{registration.matric_number_fk}}"
+                            data-course_code="{{registration.course_code}}"
+                            data-score="{{registration.score}}"
+                            data-status_edit="{{registration.status}}"
+                            data-semester_edit="{{registration.semester}}"
+                            data-session_edit="{{registration.session_id}}"
+                            class="btn btn-outline-secondary edit_reg"
+                          >
+                            <i class="icofont-edit text-success"></i>
+                          </button>
+                          <button
+                            type="button"
+                            class="btn btn-outline-secondary delete_reg"
+                          >
+                            <i class="icofont-ui-delete text-danger"></i>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add registration-->
+<div class="modal fade" id="registration" tabindex="-1" aria-hidden="true">
+  <div
+    class="modal-dialog modal-dialog-centered modal-md modal-dialog-scrollable"
+  >
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold" id="registrationLabel">
+          Add Registration(s)
+        </h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+          aria-label="Close"
+        ></button>
+      </div>
+      <div class="modal-body">
+        <div class="deadline-form">
+          <form method="post" id="form_add_reg">
+            <input type="text" name="post_type" value="SINGLE" hidden>
+            <div class="mb-3">
+              <label for="matric" class="form-label">Matric Number</label>
+              <input
+                type="text"
+                class="form-control"
+                id="matric"
+                name="matric"
+                required
+              />
+            </div>
+            <div class="row g-3 mb-3">
+              <div class="col-sm-4">
+                <label for="session" class="form-label">Session</label>
+                <select class="form-select" name="session" id="session" required>
+                  <option value="">Select session</option>
+                  {% for setting in settings %}
+                    <option value="{{setting.session}}">{{setting.session}}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-sm-4">
+                <label for="semester" class="form-label">Semester</label>
+                <select class="form-select" name="semester" id="semester" required>
+                  <option value="1">First</option>
+                  <option value="2">Second</option>
+                  <option value="3">Third</option>
+                </select>
+              </div>
+              <div class="col-sm-4">
+                <label for="course_code" class="form-label">Course Code</label>
+                <select class="form-select" name="course_code"  id="course_code" required>
+                  <option value="">Select Course</option>
+                  {% for course in Unique_currs %}
+                  <option value="{{course}}">{{course}}</option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+            <div class="row g-3 mb-3">
+              <div class="col-sm-4">
+                <label for="status" class="form-label">Status</label>
+                <select  class="form-select" name="status"  id="status" required>
+                  <option value="">Select status</option>
+                  <option value="C">Compulsary</option>
+                  <option value="E">Elective</option>
+                </select>
+              </div>
+              <div class="col-sm-4">
+                <label for="unit" class="form-label">Unit</label>
+                <input type="text" name="unit" id="unit" class="form-control" required>
+              </div>
+              <div class="col-sm-4">
+                <label for="level" class="form-label">Level</label>
+                <select  class="form-select" name="level"  id="level" required>
+                  <option value="">Select level</option>
+                  <option value="100">100</option>
+                  <option value="200">200</option>
+                  <option value="300">300</option>
+                  <option value="400">400</option>
+                  <option value="500">500</option>
+                  <option value="600">600</option>
+                  <option value="700">700</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" id="btn_add_reg" class="btn btn-secondary">
+              Create
+            </button>
+          </form>
+          <hr />
+          <form id="form_reg_upload" method="post">
+            <h5>
+              <a
+                href="{% url 'download-csv-format-for-course-reg' %}"
+                style="color: #f70909"
+              >
+                Download format here</a
+              >
+            </h5>
+            <input type="text" name="post_type" value="MASS" hidden>
+            <div class="mb-3">
+              <label for="reg_upload" class="form-label">Upload File</label>
+              <input
+                type="file"
+                class="form-control"
+                id="reg_upload"
+                name="reg_upload"
+              />
+            </div>
+            <button type="submit" id="btn_reg_upload" class="btn btn-secondary">
+              Upload
+            </button>
+          </form>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Edit registration-->
+<div class="modal fade" id="edit_registration" tabindex="-1" aria-hidden="true">
+  <div
+    class="modal-dialog modal-dialog-centered modal-md modal-dialog-scrollable"
+  >
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold" id="edit_registrationLabel">
+          Edit Registration
+        </h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+          aria-label="Close"
+        ></button>
+      </div>
+      <div class="modal-body">
+        <div class="deadline-form">
+          <form method="post" id="form_edit_reg">
+            <input
+            type="text"
+            id="reg_id"
+            name="reg_id"
+            hidden
+          />
+            <div class="mb-3">
+              <label for="matric" class="form-label">Matric Number</label>
+              <input
+                type="text"
+                class="form-control"
+                id="matric_edit"
+                name="matric"
+                disabled
+              />
+            </div>
+            <div class="mb-3">
+              <label for="course_code" class="form-label">Course Code</label>
+              <input
+                type="text"
+                class="form-control"
+                id="course_code_edit"
+                name="course_code"
+                disabled
+              />
+            </div>
+            <div class="row g-3 mb-3">
+              <div class="col-sm-6">
+                <label for="score" class="form-label">Score</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="score"
+                  name="score"
+                />
+              </div>
+              <div class="col-sm-6">
+                <label for="status_edit" class="form-label">Status</label>
+                <select class="form-select" name="status_edit" id="status_edit">
+                  <option value="">Select status</option>
+                  <option value="C">Compulsary</option>
+                  <option value="E">Elective</option>
+                </select>
+              </div>
+            </div>
+            <div class="row g-3 mb-3">
+              <div class="col-sm-6">
+                <label for="semester_edit" class="form-label">Semester</label>
+                <select class="form-select" name="semester_edit" id="semester_edit" >
+                  <option value="">Select semester</option>
+                  <option value="1">First</option>
+                  <option value="2">Second</option>
+                  <option value="3">Third</option>
+                </select>
+              </div>
+              <div class="col-sm-6">
+                <label for="session_edit" class="form-label">Session</label>
+                <select class="form-select" name="session_edit" id="session_edit" required>
+                  <option value="">Select session</option>
+                  {% for setting in settings %}
+                    <option value="{{setting.session}}">{{setting.session}}</option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+            <button type="submit" id="btn_edit_reg" class="btn btn-secondary">
+              Update
+            </button>
+          </form>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Upload Score-->
+<div class="modal fade" id="upload_score" tabindex="-1" aria-hidden="true">
+  <div
+    class="modal-dialog modal-dialog-centered modal-md modal-dialog-scrollable"
+  >
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold" id="upload_scoreLabel">
+          Upload Score
+        </h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+          aria-label="Close"
+        ></button>
+      </div>
+      <div class="modal-body">
+        <div class="deadline-form">
+          <form method="post" id="form_upload_score">
+            <h5>
+              <a
+                href="{% url 'download-csv-format-for-score-input' %}"
+                style="color: #f70909"
+              >
+                Download format here</a
+              >
+            </h5>
+            <input type="text" name="post_type" value="MASS_SCORE" hidden>
+            <div class="row g-3 mb-3">
+              <div class="col-sm-6">
+                <label for="session" class="form-label">Session</label>
+                <select class="form-select" name="session" id="session" required>
+                  <option value="">Select session</option>
+                  {% for setting in settings %}
+                    <option value="{{setting.session}}">{{setting.session}}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-sm-6">
+                <label for="semester" class="form-label">Semester</label>
+                <select class="form-select" name="semester" id="semester" required>
+                  <option value="">Select semester</option>
+                  <option value="1">First</option>
+                  <option value="2">Second</option>
+                  <option value="3">Third</option>
+                </select>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label for="score_input" class="form-label">Upload File</label>
+              <input
+                type="file"
+                class="form-control"
+                id="score_input"
+                name="score_input"
+                required
+              />
+            </div>
+            <button type="submit" id="btn_upload_score" class="btn btn-secondary">
+              Upload
+            </button>
+          </form>          
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="{% static 'js/apexcharts.bundle.js' %}"></script>
+<script src="{% static 'js/dataTables.bundle.js' %}"></script>
+
+<!-- Jquery Page Js -->
+<script src="{% static 'js/template.js' %}"></script>
+<script src="{% static 'js/index.js' %}"></script>
+<script src="{% static 'js/functions.js' %}"></script>
+
+{% endblock content %}

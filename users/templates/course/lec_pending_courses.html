@@ -1,0 +1,124 @@
+{% extends 'layouts/master.html' %}
+{% load static %}
+{% block title %} :: RECSOM Result - Pending Courses :: {% endblock title %}
+
+
+
+{% block content %}
+
+    <div id="mytask-layout" class="theme-indigo">
+        {% include 'partials/sidebar.html' %}
+        <div class="main px-lg-4 px-md-4">
+            {% include 'partials/navbar.html' %}
+            <div class="body d-flex py-lg-3 py-md-2">
+                <div class="container-xxl">
+                    <div class="row align-items-center">
+                        <div class="border-0 mb-4">
+                            <div class="card-header py-3 no-bg bg-transparent d-flex align-items-center px-0 justify-content-between border-bottom flex-wrap">
+                                <h3 class="fw-bold mb-0">Pending Courses ({{count}})</h3>
+                                <button data-bs-toggle="modal" data-bs-target="#addCourse" class="btn btn-primary"><i class="icofont-plus-circle"></i> Add new course?</button>
+                            </div>
+                        </div>
+                    </div> <!-- Row end  -->
+                    <div class="row clearfix g-3">
+                      <div class="col-sm-12">
+                            <div class="card mb-3">
+                                <div class="card-body">
+                                    <table id="myProjectTable" class="table table-hover align-middle mb-0" style="width:100%">
+                                        <thead>
+                                            <tr>
+                                                <th>#</th>
+                                                <th>Course code</th> 
+                                                <th>Course title</th> 
+                                                <th>Unit</th>   
+                                                <th>Status</th>   
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for course in p_courses_lec %}
+                                            <tr>
+                                                <td>
+                                                    <span class="fw-bold">{{forloop.counter}}</span>
+                                                </td>
+                                                
+                                               <td>
+                                                   <span class="fw-bold ms-1"> {{course.course_code}}</span>
+                                               </td>
+                                               
+                                               <td>
+                                                <span class="fw-bold ms-1"> {{course.course_title}}</span>
+                                               </td>
+                                               <td>
+                                                {{course.unit}}
+                                               </td>
+                                               <td>
+                                                    {{course.status}}
+                                               </td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                      </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Add Courses -->
+    <div class="modal fade" id="addCourse" tabindex="-1" aria-labelledby="addUserLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title  fw-bold" id="addUserLabel">Add Course(s)</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-2">
+                        <form id="addCourseForm" method="POST">
+                            <select class="form-control form-control-md myselect" style="width: 100%" name="courses[]" multiple="multiple" required>
+                            </select><hr>
+                            <button id="btnAddCourse" class="btn btn-secondary" type="submit">Submit</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        $(document).ready(function ($) {
+            $.blockUI()
+            $.ajax({
+                url: '/user-api/course-list',
+                method: 'GET',
+                success: function(response){
+                    var data = $.map(response.data, function (obj) {
+                        // obj.id = obj.id || obj.course_id; 
+                        obj.id = obj.course_code || obj.course_code; 
+                        obj.text = obj.text || obj.course_code;
+                        return obj;
+                    });
+                    $('.myselect').select2({
+                        placeholder: 'Select Course(s)',
+                        theme: "classic",
+                        data: data,
+                        dropdownParent: $('#addCourse')
+                    });
+                }
+            })
+        });            
+    </script>
+
+    <script src="{% static 'js/apexcharts.bundle.js' %}"></script>
+    <script src="{% static 'js/dataTables.bundle.js' %}"></script>
+
+
+    <!-- Jquery Page Js -->
+    <script src="{% static 'js/template.js' %}"></script>
+    <script src="{% static 'js/index.js' %}"></script>
+    <script src="{% static 'js/functions.js' %}"></script>
+
+{% endblock content %}

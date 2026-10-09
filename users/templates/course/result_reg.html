@@ -1,0 +1,127 @@
+{% extends 'layouts/master.html' %}
+{% load static %}
+{% block title %} :: RECSOM Result - Registration :: {% endblock title %}
+
+
+
+{% block content %}
+
+    <div id="mytask-layout" class="theme-indigo">
+        {% include 'partials/sidebar.html' %}
+        <div class="main px-lg-4 px-md-4">
+            {% include 'partials/navbar.html' %}
+            <div class="body d-flex py-lg-3 py-md-2">
+                <div class="container-xxl">
+                    <div class="row align-items-center">
+                        <div class="border-0 mb-4">
+                            <div class="card-header py-3 no-bg bg-transparent d-flex align-items-center px-0 justify-content-between border-bottom flex-wrap">
+                                <h3 class="fw-bold mb-0">{{course}} Student Registration ({{count}})</h3>
+                                <button data-bs-toggle="modal" data-bs-target="#massUpload" class="btn btn-primary"><i class="icofont-upload-alt"></i> Mass Upload </button>
+                            </div>
+                        </div>
+                    </div> <!-- Row end  -->
+                    <div class="row clearfix g-3">
+                      <div class="col-sm-12">
+                            <div class="card mb-3">
+                                <div class="card-body">
+                                    <form method="post" id="inputScoreForm">
+                                        <table id="myProjectTable" class="table table-hover align-middle mb-0 scoreTable" style="width:100%">
+                                            <thead>
+                                                <tr>
+                                                    <th>#</th>
+                                                    <th>Matric Number</th> 
+                                                    <th>Full Name</th> 
+                                                    <th>Course Code</th>   
+                                                    <th>Score</th>   
+                                                    <th>Grade</th>  
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for reg in regs %}
+                                                    <tr>
+                                                        <td>
+                                                            <span class="fw-bold">{{forloop.counter}}</span>
+                                                        </td>
+                                                        <td>
+                                                            <span class="fw-bold ms-1"> {{reg.matric_number_fk}}</span>
+                                                        </td>
+                                                        <td>
+                                                            <span class="fw-bold ms-1"> {{reg.matric_number_fk.surname}} {{reg.matric_number_fk.firstname}}</span>
+                                                        </td>
+                                                        
+                                                        <td>
+                                                            <span class="fw-bold ms-1"> {{reg.course_code}}</span>
+                                                        </td>
+                                                       
+                                                        <td>
+                                                            <div class="btn-group" role="group" aria-label="Basic outlined example">
+                                                                <input class="form-control form-control-md score" data-id="{{forloop.counter}}" name="{{reg.id}}" type="text" max="100" value="{{reg.score}}" required>     
+                                                            </div>
+                                                        </td>
+                                                        <td>
+                                                            <div class="btn-group" role="group" aria-label="Basic outlined example">
+                                                                <input type="text" id="{{forloop.counter}}" value="{{reg.grade}}"  class="form-control form-control-md grade" size="1" readonly>     
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                        <div class="btn-group" role="group" aria-label="Basic outlined example">
+                                            <input type="text" name="course_code" value="{{course}}" hidden>
+                                            <input type="hidden" id="user_agent" name="user_agent" value="">
+                                            <button type="submit" id="btnScoreInput" class="btn btn-primary">Submit</button>    
+                                        </div>
+                                    </form>
+                                    <div id="example-console-form"></div>
+                                </div>
+                            </div>
+                      </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="massUpload" tabindex="-1" aria-labelledby="massUploadLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title  fw-bold" id="massUploadLabel">Result Mass Upload</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-2">
+                        <form id="massUploadForm" method="POST">
+                             <h3>
+                              <a
+                                href="{% url 'download-csv-format-for-score-upload' %}"
+                                style="color: red"
+                              >
+                                Download format here</a>
+                            </h3>
+                            <input type="file" class="form-control form-control-md" accept=".xlsx, .xls, .csv" name="course_file" required>
+                            <hr>
+                            <button id="btnMassUpload" class="btn btn-primary" type="submit">Upload</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{% static 'js/apexcharts.bundle.js' %}"></script>
+    <script src="{% static 'js/dataTables.bundle.js' %}"></script>
+
+
+    <!-- Jquery Page Js -->
+    <script src="{% static 'js/template.js' %}"></script>
+    <script src="{% static 'js/index.js' %}"></script>
+    <script src="{% static 'js/functions.js' %}"></script>
+    <!-- <script>
+        $("#inputScoreTable").DataTable();
+        var os = window.navigator.platform;
+        var browser = window.navigator.userAgent;
+    </script> -->
+
+{% endblock content %}

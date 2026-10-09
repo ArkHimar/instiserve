@@ -1,0 +1,183 @@
+{% extends 'layouts/master.html' %} {% load static %} {% block title %} ::
+RECSOM Result - Courses :: {% endblock title %} {% block content %}
+
+<div id="mytask-layout" class="theme-indigo">
+  {% include 'partials/sidebar.html' %}
+  <div class="main px-lg-4 px-md-4">
+    {% include 'partials/navbar.html' %}
+    <div class="body d-flex py-lg-3 py-md-2">
+      <div class="container-xxl">
+        <div class="row align-items-center">
+          <div class="border-0 mb-4">
+            <div
+              class="card-header py-3 no-bg bg-transparent d-flex align-items-center px-0 justify-content-between border-bottom flex-wrap"
+            >
+              <h6 class="fw-bold mb-0">LECTURER AND COURSES IN {{setting.semester_name}} {{setting.session}} ACADEMIC SESSION</h6>
+              <!--<button-->
+              <!--  data-bs-toggle="modal"-->
+              <!--  data-bs-target="#courses"-->
+              <!--  class="btn btn-primary"-->
+              <!-->-->
+              <!--  Add Course-->
+              <!--</button>-->
+            </div>
+          </div>
+        </div>
+        <!-- Row end  -->
+        <div class="row clearfix g-3">
+          <div class="col-sm-12">
+            <div class="card mb-3">
+              <div class="card-body">
+                <table
+                  id="myProjectTable"
+                  class="table table-hover align-middle mb-0"
+                  style="width: 100%"
+                >
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Course code</th>
+                      <th>Course title</th>
+                      <th>Unit</th>
+                      <th>Status</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for course in courses %}
+                    <tr>
+                      <td>
+                        <span class="fw-bold">{{forloop.counter}}</span>
+                      </td>
+
+                      <td>
+                        <span class="fw-bold ms-1">
+                          {{course.course_code}}</span
+                        >
+                      </td>
+
+                      <td>
+                        <span class="fw-bold ms-1">
+                          {{course.course_title}}</span
+                        >
+                      </td>
+                      <td>{{course.unit}}</td>
+                      <td>{{course.status}}</td>
+                      <td>
+                        <div
+                          class="btn-group"
+                          role="group"
+                          aria-label="Basic outlined example"
+                        >
+                          <button
+                            type="button"
+                            data-course_title="{{course.course_title}}"
+                            data-course_code="{{course.course_code}}"
+                            class="btn btn-outline-secondary edit_course"
+                          >
+                            <i class="icofont-edit text-success"></i>
+                          </button>
+                          <button
+                            type="button"
+                            class="btn btn-outline-secondary delete_course"
+                          >
+                            <i class="icofont-ui-delete text-danger"></i>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Edit course-->
+<div class="modal fade" id="edit_courses" tabindex="-1" aria-hidden="true">
+  <div
+    class="modal-dialog modal-dialog-centered modal-md modal-dialog-scrollable"
+  >
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold" id="edit_coursesLabel">Edit Course</h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+          aria-label="Close"
+        ></button>
+      </div>
+      <div class="modal-body">
+        <div class="deadline-form">
+          <form method="post" id="form_edit_course">
+            <div class="mb-3">
+              <label for="course_title" class="form-label">Course Title</label>
+              <input
+                type="text"
+                class="form-control"
+                id="course_title"
+                name="course_title"
+              />
+            </div>
+            <div class="row g-3 mb-3">
+              <div class="col-sm-4">
+                <label for="course_code" class="form-label">Course Code</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="course_code"
+                  name="course_code"
+                />
+              </div>
+              <div class="col-sm-4">
+                <label for="unit" class="form-label">Unit</label>
+                <select class="form-select" name="unit" id="unit">
+                  <option value="0">0</option>
+                  <option value="1">1</option>
+                  <option value="2">2</option>
+                  <option value="3">3</option>
+                  <option value="4">4</option>
+                </select>
+              </div>
+              <div class="col-sm-4">
+                <label for="status" class="form-label">Status</label>
+                <select class="form-select" name="status" id="status">
+                  <option value="Elective">Elective</option>
+                  <option value="Compulsory">Compulsory</option>
+                </select>
+              </div>
+            </div>
+            <button
+              type="submit"
+              id="btn_edit_course"
+              class="btn btn-secondary"
+            >
+              Update
+            </button>
+          </form>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="{% static 'js/apexcharts.bundle.js' %}"></script>
+<script src="{% static 'js/dataTables.bundle.js' %}"></script>
+
+<!-- Jquery Page Js -->
+<script src="{% static 'js/template.js' %}"></script>
+<script src="{% static 'js/index.js' %}"></script>
+<script src="{% static 'js/functions.js' %}"></script>
+
+{% endblock content %}

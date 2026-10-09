@@ -1,0 +1,47 @@
+<!doctype html>
+{% load static %}
+<html class="no-js" lang="en" dir="ltr">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=Edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <!-- <title>@yield('title')</title> -->
+    <title>{% block title %} {% endblock title %}</title>
+    <link rel="icon" href="../rcm_logo.png" type="image/x-icon"> <!-- Favicon-->
+    
+    <!-- plugin css file  -->
+    <!-- <link rel="stylesheet" href="{% static 'datatables/responsive.dataTables.min.css' %}">
+    <link rel="stylesheet" href="{% static 'datatables/dataTables.bootstrap5.min.css' %}"> -->
+    <!-- project css file  -->
+    <link rel="stylesheet" href="{% static 'styles/my-task.style.min.css' %}">
+    <link rel="stylesheet" href="{% static 'js/select2/css/select2.min.css' %}">
+    <!-- Jquery Core Js -->
+    <script src="{% static 'js/libscripts.bundle.js' %}"></script>
+    <script src="{% static 'js/blockUI.js' %}"></script>
+    <script src="{% static 'js/select2/js/select2.min.js' %}"></script>
+</head>
+<body>
+    <!-- @yield('content') -->
+    {% block content %}
+
+    {% endblock content %}
+    
+    
+    <script>
+        var selector = '.menu-list li';
+        var url = window.location.href;
+        var target = url.split('/');
+        $(selector).each(function(){
+            if($(this).find('a').attr('href')===(target[target.length-1])){                             
+                $(selector).removeClass('active');
+                $(this).find('a').removeClass('active').addClass('active');
+                //$('.collapse').removeClass('show').addClass('show');
+            }
+        });
+    </script>
+    
+</body>
+<script src="{% static   'js/validation.min.js' %}"></script>
+<script src="{% static   'js/functions.js' %}"></script>
+</html> 

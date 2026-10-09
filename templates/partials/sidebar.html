@@ -1,0 +1,186 @@
+{% load static %}
+<!-- Menu: main ul -->
+
+<div class="sidebar px-4 py-4 py-md-5 me-0">
+  <div class="d-flex flex-column h-100">
+    <a href="{% url 'dashboard' %}" class="mb-0 brand-icon">
+      <span class="logo-icon">
+        <img
+          src="{% static 'images/rcm_logo.png' %}"
+          width="40px"
+          height="40px"
+          alt="login-img"
+        />
+      </span>
+      <span class="logo-text">RECSOM</span>
+    </a>
+    <!-- Menu: main ul -->
+
+    <ul class="menu-list flex-grow-1 mt-3">
+      <li>
+        <a class="m-link" href="{% url 'dashboard' %}"
+          ><i class="icofont-home"></i> <span>Dashboard</span></a
+        >
+      </li>
+      
+      
+   <!-- Lecturer -->
+      {% if user.is_lect %}
+      <li class="collapsed">
+         <a class="m-link" data-bs-toggle="collapse" data-bs-target="#manage-courses" href="#">
+             <i class="icofont-law-document fs-5"></i> <span>Manage My Courses</span> <span class="arrow icofont-dotted-down ms-auto text-end fs-5"></span></a>
+         <ul class="sub-menu collapse" id="manage-courses">
+             <li><a class="ms-link" href="{% url 'approved_courses' %}"> <span>Approved Courses</span></a></li>
+             <li><a class="ms-link" href="{% url 'pending_courses' %}"> <span>Pending Courses</span></a></li>
+         </ul>
+     </li>
+     {% endif %}
+      <!-- Admin only -->
+    
+    {% if user.is_admin_user %}
+    
+     <li class="collapsed">
+         <a class="m-link" data-bs-toggle="collapse" data-bs-target="#manage-mycourses" href="#">
+             <i class="icofont-law-document fs-5"></i> <span>Manage My Courses</span> <span class="arrow icofont-dotted-down ms-auto text-end fs-5"></span></a>
+         <ul class="sub-menu collapse" id="manage-mycourses">
+             <li><a class="ms-link" href="{% url 'approved_courses' %}"> <span>Approved Courses</span></a></li>
+             <li><a class="ms-link" href="{% url 'pending_courses' %}"> <span>Pending Courses</span></a></li>
+         </ul>
+     </li>
+    
+      <li class="collapsed">
+        <a
+          class="m-link"
+          data-bs-toggle="collapse"
+          data-bs-target="#manage-courses"
+          href="#"
+        >
+          <i class="icofont-law-document fs-5"></i> <span>Manage Courses</span>
+          <span class="arrow icofont-dotted-down ms-auto text-end fs-5"></span
+        ></a>
+        <ul class="sub-menu collapse" id="manage-courses">
+          <li>
+            <a class="ms-link" href="{% url 'get-courses-page' %}"> <span>Add Courses</span></a>
+          </li>
+        </ul>
+      </li>
+       
+      <li class="collapsed">
+        <a
+          class="m-link"
+          data-bs-toggle="collapse"
+          data-bs-target="#manage-curriculum"
+          href="#"
+        >
+          <i class="icofont-law-document fs-5"></i>
+          <span>Manage Curriculum</span>
+          <span class="arrow icofont-dotted-down ms-auto text-end fs-5"></span
+        ></a>
+        <ul class="sub-menu collapse" id="manage-curriculum">
+          <li>
+            <a class="ms-link" href="{% url 'get-curriculum-page' %}"> <span>Add Curriculum</span></a>
+          </li>
+        </ul>
+      </li>
+
+      <li class="collapsed">
+        <a
+          class="m-link"
+          data-bs-toggle="collapse"
+          data-bs-target="#manage-registration"
+          href="#"
+        >
+          <i class="icofont-law-document fs-5"></i>
+          <span>Manage registration</span>
+          <span class="arrow icofont-dotted-down ms-auto text-end fs-5"></span
+        ></a>
+        <ul class="sub-menu collapse" id="manage-registration">
+          <li>
+            <a class="ms-link" href="{% url 'get-registration-page' %}"> <span>Add Registration</span></a>
+          </li>
+        </ul>
+      </li>
+
+      <!-- Menu: manage students -->
+      <li class="collapsed">
+        <a
+          class="m-link"
+          data-bs-toggle="collapse"
+          data-bs-target="#manage-students"
+          href="#"
+        >
+          <i class="icofont-ui-user-group fs-5"></i>
+          <span>Manage Students</span>
+          <span class="arrow icofont-dotted-down ms-auto text-end fs-5"></span
+        ></a>
+        <ul class="sub-menu collapse" id="manage-students">
+          <li>
+            <a class="ms-link" href="{% url 'get-student-page' %}"> <span>Add Students</span></a>
+          </li>
+        </ul>
+      </li>
+
+      <!-- Menu: manage lecturers in department by HOD -->
+      <li class="collapsed">
+        <a
+          class="m-link"
+          data-bs-toggle="collapse"
+          data-bs-target="#manage-lecturers"
+          href="#"
+        >
+          <i class="icofont-ui-user-group fs-5"></i>
+          <span>Manage Lecturers</span>
+          <span class="arrow icofont-dotted-down ms-auto text-end fs-5"></span
+        ></a>
+        <ul class="sub-menu collapse" id="manage-lecturers">
+          <li>
+            <a class="ms-link" href="{% url 'lecturer_page' %}"> <span>Add Lecturers</span></a>
+          </li>
+          <li>
+            <a class="ms-link" href="{% url 'lecturer_course_page' %}"> <span>Lecturers & Courses</span></a>
+          </li>
+        </ul>
+      </li>
+  
+     
+      <!-- Menu: manage lecturers in department by HOD -->
+      <li class="collapsed">
+        <a
+          class="m-link"
+          data-bs-toggle="collapse"
+          data-bs-target="#manage-results"
+          href="#"
+        >
+          <i class="icofont-law-document fs-5"></i> <span>Manage Results</span>
+          <span class="arrow icofont-dotted-down ms-auto text-end fs-5"></span
+        ></a>
+        <ul class="sub-menu collapse" id="manage-results">
+          <li>
+            <a class="ms-link" href="{% url 'get_print_result_view' %}">
+              <span>Print Results</span></a
+            >
+          </li>
+        </ul>
+      </li>
+       {% endif %}
+    </ul>
+
+    <!-- Theme: Switch Theme -->
+    <ul class="list-unstyled mb-0">
+      <li class="d-flex align-items-center justify-content-center">
+        <div class="form-check form-switch theme-switch">
+          <input class="form-check-input" type="checkbox" id="theme-switch" />
+          <label class="form-check-label" for="theme-switch"
+            >Enable Dark Mode!</label
+          >
+        </div>
+      </li>
+    </ul>
+
+    <!-- Menu: menu collepce btn -->
+    <button type="button" class="btn btn-link sidebar-mini-btn text-light">
+      <span class="ms-2"><i class="icofont-bubble-right"></i></span>
+    </button>
+  </div>
+</div>
+<!-- Sidebar menu ends -->

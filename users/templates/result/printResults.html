@@ -1,0 +1,118 @@
+{% extends 'layouts/master.html' %}
+{% load static %}
+{% block title %} :: RECSOM Result - Print Results :: {% endblock title %}
+
+
+
+{% block content %}
+
+    <div id="mytask-layout" class="theme-indigo">
+        {% include 'partials/sidebar.html' %}
+        <div class="main px-lg-4 px-md-4">
+            {% include 'partials/navbar.html' %}
+            <div class="body d-flex py-lg-3 py-md-2">
+                <div class="container-xxl">
+                    <div class="row align-items-center">
+                        <div class="border-0 mb-4">
+                            <div class="card-header py-3 no-bg bg-transparent d-flex align-items-center px-0 justify-content-between border-bottom flex-wrap">
+                                <h3 class="fw-bold mb-0">Print Results</h3>
+                            </div>
+                        </div>
+                    </div> <!-- Row end  -->
+                    <div class="row clearfix g-3">
+                        {% if messages %}
+                        {% for message in messages %}
+                        <div{% if message.tags %} class="{{ message.tags }} alert alert-danger"{% endif %}>{{ message }}</div>
+                        {% endfor %}
+                        {% endif %}
+                      <div class="col-sm-12">
+                            <div class="card mb-3">
+                                <div class="card-body">
+                                    <div class="row g-3 mb-3 row-deck">
+                                        <div class="col-md-12 col-lg-12 col-xl-12 col-xxl-12">
+                                            <div class="card">
+                                                <div class="card-body">
+                                                    <div class="row align-items-center">
+                                                        <div class="col-12 col-md-12 col-lg-12 order-md-1 px-4">
+                                                          
+                                                            <h3 class="fw-bold ">Get Summary / Broadsheet</h3>
+                                                            <!-- target="_blank" -->
+                                                            <form action="get-broadsheet-or-summary-for-print" method="post" target="_blank"  >
+                                                                {% csrf_token %}
+                                                                <div class="mb-2">
+                                                                    <select class="form-control form-control-md" name="to_print" id="to_print" required>
+                                                                        <option value="">Select the result type to print</option>
+                                                                        <option value="summary">Print Summary</option>
+                                                                        <option value="broadsheet">Print Broadsheet</option>
+                                                                        <!--<option value="MERIT">MERIT</option>-->
+                                                                    </select>
+                                                                </div>
+                                                                <div class="mb-2">
+                                                                    <select class="form-control form-control-md" name="group" id="group" required>
+                                                                        <option value="">Select Student Status</option>
+                                                                        <option value="current">Current</option>
+                                                                        <option value="graduated">Graduated</option>
+                                                                        <option value="withdrew">Withdrew</option>
+                                                                        <option value="suspended">Suspended</option>
+                                                                        <option value="expelled">Expelled</option>
+                                                                    </select>
+                                                                </div>
+                                                                <div class="mb-2">
+                                                                    <select class="form-control form-control-md" name="level" id="level" required>
+                                                                        <option value="">Select Level</option>
+                                                                        <option value="100">100</option>
+                                                                        <option value="200">200</option>
+                                                                        <option value="300">300</option>
+                                                                        <option value="400">400</option>
+                                                                        <option value="700">700</option>
+                                                                    </select>
+                                                                </div>
+                                                                <!-- programmes -->
+                                                                <div class="mb-2">
+                                                                    <select class="form-control form-control-md" name="programme" id="programme" required>
+                                                                        <option value="">Select Programme</option>
+                                                                        {% for programme in programmes %}
+                                                                        <option value="{{programme.id}}">{{programme}}</option>
+                                                                        {% endfor %}
+                                                                    </select>
+                                                                </div>
+                                                                <div class="mb-2">
+                                                                    <select class="form-control form-control-md" name="session" id="session" required>
+                                                                        <option value="">Select Session</option>
+                                                                        {% for session in sessions %}
+                                                                        <option value="{{session.session}}">{{session.session}}</option>
+                                                                        {% endfor %}
+                                                                    </select>
+                                                                </div>
+                                                                <div class="mb-2">
+                                                                    <select class="form-control form-control-md" name="semester" id="semester" required>
+                                                                        <option value="">Select Semester</option>
+                                                                        <option value="1">First Semester</option>
+                                                                        <option value="2">Second Semester</option>
+                                                                        <option value="3">Third Semester</option>
+                                                                    </select>
+                                                                </div>
+                                                                <div class="mb-2">
+                                                                    <button type="submit" class="btn bg-success text-light btn-lg lift">Print</button>
+                                                                </div>
+                                                            </form>
+                                                        </div> 
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                      </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Jquery Page Js -->
+    <script src="{% static 'js/template.js' %}"></script>
+    <script src="{% static 'js/index.js' %}"></script>
+
+{% endblock content %}
