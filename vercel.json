@@ -21,6 +21,8 @@
     }
   ],
   "env": {
-    "DJANGO_SETTINGS_MODULE": "recsom.settings"
+    "DJANGO_SETTINGS_MODULE": "recsom.settings",
+    "MOUNT_PREFIX": "/rcm",
+    "DEBUG": "False"
   }
 }

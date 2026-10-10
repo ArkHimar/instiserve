@@ -14,6 +14,9 @@ db.sqlite3
 convert_dump.py
 sqlite_import.sql
 
+# Local development harness for the /rcm mount prefix
+api/mount_check.py
+
 # Logs
 logs/
 *.log
