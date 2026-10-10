@@ -49,7 +49,8 @@ def main():
     prefix = os.environ.get("MOUNT_PREFIX", "")
     print(f"MOUNT_PREFIX = {prefix!r}\n")
 
-    for path in ["/rcm/", "/rcm/login", "/login", "/rcm/admin/login/", "/login/", "/rcm/nope"]:
+    for path in ["/rcm/", "/rcm/login", "/login", "/rcm/admin/login/", "/rcm/admin/login",
+                 "/rcm/password-reset/", "/rcm/password-reset", "/login/", "/rcm/nope", "/rcm/nope/"]:
         status, headers, body = call(path)
         location = headers.get("Location", "")
         print(f"{path:26} -> {status}  {location}")

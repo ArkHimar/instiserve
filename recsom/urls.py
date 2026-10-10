@@ -4,6 +4,17 @@ from django.urls import path, include
 from django.contrib.auth import views as auth_views
 from . import settings
 
+# The admin appends a catch-all pattern, r"(?P<url>.*)$", that matches any path
+# under /admin/ - including /admin/login with the trailing slash missing. That
+# matters here because Vercel strips trailing slashes from requests it proxies,
+# so /admin/login/ can arrive as /admin/login. With the catch-all in place the
+# slashless path resolves, Django's APPEND_SLASH then redirects back to the
+# slash form, the proxy strips it again, and the browser loops forever while
+# growing a nested ?next= parameter. Turning the catch-all off lets the entry
+# point in api/index.py see that the slash was stripped and restore it.
+# Known app indexes are registered separately, so /admin/<app>/ still works.
+admin.site.final_catch_all_view = False
+
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('users.urls')),
