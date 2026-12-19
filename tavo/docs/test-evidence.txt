@@ -1,0 +1,37 @@
+================================================================
+ TAVO — TEST EVIDENCE
+ Captured: 2026-12-17 14:25:30 UTC
+================================================================
+
+### 1. TypeScript (npx tsc --noEmit)
+exit=0 — CLEAN (no errors)
+
+### 2. ESLint (npm run lint)
+exit=0 — CLEAN (0 errors, 0 warnings)
+
+### 3. Vitest unit + integration (npm test) — incl. mandatory IDOR suite
+     ✓ declining removes the invitation  520ms
+     ✓ VIEW permission: read-only — writes are rejected  456ms
+     ✓ EDIT permission: task CRUD works but ownership stays with Alice  834ms
+     ✓ only the invitee can accept/decline their own invitation  784ms
+     ✓ cannot invite yourself or unknown emails  334ms
+ ✓ tests/integration/auth.test.ts (10 tests) 1483ms
+ ✓ tests/unit/dates.test.ts (15 tests) 88ms
+ ✓ tests/unit/validation.test.ts (13 tests) 15ms
+ Test Files  4 passed (4)
+      Tests  53 passed (53)
+
+### 4. End-to-end HTTP smoke suite (dev server on :3157)
+  python3 tests/e2e_smoke.py
+  ... auth flows, session persistence, logout, signup, forgot-password,
+      all 8 authenticated pages, list/share/IDOR/export checks ...
+  PASS 42  FAIL 0
+
+### 5. Production build (npm run build)
+exit=0 — 17 routes compiled (15 dynamic, 2 static), see CI workflow
+
+### 6. Subpath verification (BASE_PATH=/tavo on :3158)
+/tavo        -> 307 redirect (to /tavo/login)
+/tavo/login  -> 200
+/            -> 404 (nothing exposed outside the prefix)
+/login       -> 404

@@ -1,5 +1,7 @@
 # InstiServe Course Resource & Activity Builder
 
+Looking for the to-do list challenge? See [Tavo’s source, live demo, and setup guide](tavo/README.md).
+
 Standalone React + TypeScript application for authoring course resources and learning activities. This application is intentionally isolated from the InstiServe production platform.
 
 ## Run locally

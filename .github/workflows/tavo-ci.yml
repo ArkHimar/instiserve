@@ -1,0 +1,62 @@
+name: Tavo CI
+
+on:
+  push:
+    paths: [tavo/**, .github/workflows/tavo-ci.yml]
+  pull_request:
+    paths: [tavo/**, .github/workflows/tavo-ci.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tavo
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: tavo
+          POSTGRES_PASSWORD: test-only
+          POSTGRES_DB: tavo_test
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U tavo -d tavo_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://tavo:test-only@127.0.0.1:5433/tavo_test?schema=public
+      TEST_DATABASE_URL: postgresql://tavo:test-only@127.0.0.1:5433/tavo_test?schema=public
+      TAVO_TEST_COLLABORATOR_PASSWORD: local-ci-fixture-only
+      APP_URL: http://localhost:3157
+      ALLOW_INSECURE: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: tavo/package-lock.json
+      - run: npm ci
+      - run: npm run db:generate
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - run: npm run db:seed
+      - name: Smoke-test the seeded app
+        run: |
+          npm start -- --port 3157 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 60); do
+            if curl -fsS http://localhost:3157/login -o /dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://localhost:3157/login -o /dev/null
+          python3 tests/e2e_smoke.py

@@ -1,0 +1,113 @@
+// Tavo data model — isolated to this product.
+// Provider: PostgreSQL (see README for local & production setup).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String?
+  passwordHash String
+  timezone     String    @default("UTC")
+  theme        String    @default("system")
+  weeklyDigest Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  sessions     Session[]
+  lists        TavoList[]
+  items        TavoItem[]
+  shares       ListShare[]           @relation("ShareRecipient")
+  resetTokens  PasswordResetToken[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  userAgent String?
+  ip        String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model TavoList {
+  id          String   @id @default(cuid())
+  ownerId     String
+  name        String
+  description String?
+  color       String   @default("indigo")
+  icon        String   @default("list")
+  position    Float    @default(1000)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  owner  User        @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  items  TavoItem[]
+  shares ListShare[]
+
+  @@index([ownerId])
+}
+
+model TavoItem {
+  id          String    @id @default(cuid())
+  listId      String
+  userId      String?   // creator (kept for attribution; null after account deletion)
+  title       String
+  description String?
+  status      String    @default("OPEN") // OPEN | DONE
+  priority    String    @default("MEDIUM") // LOW | MEDIUM | HIGH | URGENT
+  dueAt       DateTime?
+  completedAt DateTime?
+  position    Float     @default(1000)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  list    TavoList @relation(fields: [listId], references: [id], onDelete: Cascade)
+  creator User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([listId])
+  @@index([userId])
+  @@index([dueAt])
+  @@index([status])
+}
+
+model ListShare {
+  id           String    @id @default(cuid())
+  listId       String
+  userId       String // invitee
+  permission   String    @default("VIEW") // VIEW | EDIT
+  acceptedAt   DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  list TavoList @relation(fields: [listId], references: [id], onDelete: Cascade)
+  user User     @relation("ShareRecipient", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([listId, userId])
+  @@index([userId])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  userId    String
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
