@@ -5,7 +5,7 @@
   "description": "Tavo — a focused task and goal management workspace. Make every task count.",
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "prisma generate && next build",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
