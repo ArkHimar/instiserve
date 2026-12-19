@@ -5,6 +5,10 @@ import { AppearanceSection } from "@/components/settings/AppearanceSection";
 import { SecuritySection } from "@/components/settings/SecuritySection";
 import { NotificationsSection } from "@/components/settings/NotificationsSection";
 import { DataSection } from "@/components/settings/DataSection";
+import { OAuthButtons } from "@/components/auth/OAuthButtons";
+import { db } from "@/lib/db";
+import { enabledOAuthProviders, isOAuthProvider, OAUTH_LABELS, oauthErrorMessage } from "@/lib/oauth";
+import { isDemoEmail } from "@/services/oauth";
 
 export const metadata: Metadata = { title: "Settings" };
 
@@ -56,8 +60,17 @@ const TIMEZONES = [
   "Pacific/Auckland",
 ];
 
-export default async function SettingsPage() {
+export default async function SettingsPage({ searchParams }: PageProps<"/settings">) {
   const user = await requireUser();
+  const { oauth } = await searchParams;
+  const providers = isDemoEmail(user.email) ? [] : enabledOAuthProviders();
+  const accounts = providers.length ? await db.oAuthAccount.findMany({
+    where: { userId: user.id },
+    select: { provider: true },
+  }) : [];
+  const connected = accounts.map(({ provider }) => provider).filter(isOAuthProvider);
+  const available = providers.filter((provider) => !connected.includes(provider));
+  const providerError = oauthErrorMessage(oauth);
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
@@ -102,12 +115,30 @@ export default async function SettingsPage() {
         <h2 id="security-heading" className="text-base font-semibold tracking-tight">
           Security
         </h2>
-        <p className="mt-0.5 text-sm text-muted">
-          Changing your password signs out every other browser or device.
-        </p>
-        <div className="mt-4">
-          <SecuritySection />
-        </div>
+        {user.hasPassword ? (
+          <>
+            <p className="mt-0.5 text-sm text-muted">
+              Changing your password signs out every other browser or device.
+            </p>
+            <div className="mt-4"><SecuritySection /></div>
+          </>
+        ) : (
+          <p className="mt-0.5 text-sm text-muted">This account uses a connected provider to sign in.</p>
+        )}
+        {providers.length > 0 && (
+          <div className="mt-5 space-y-3 border-t border-line pt-4">
+            <h3 className="text-sm font-semibold">Connected sign-in providers</h3>
+            {providerError && <p role="alert" className="text-sm text-danger">{providerError}</p>}
+            {oauth === "connected" && <p role="status" className="text-sm text-success">Provider connected.</p>}
+            {connected.length > 0 && (
+              <p className="text-sm text-muted">{connected.map((provider) => OAUTH_LABELS[provider]).join(", ")}</p>
+            )}
+            {available.length > 0 && (
+              <p className="text-sm text-muted">Connect a provider that uses your verified Tavo email.</p>
+            )}
+            <OAuthButtons providers={available} link />
+          </div>
+        )}
       </section>
 
       <section aria-labelledby="notifications-heading" className="card p-6">

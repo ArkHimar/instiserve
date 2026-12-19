@@ -1,7 +1,9 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { AuthForm } from "@/components/auth/AuthForm";
+import { OAuthButtons } from "@/components/auth/OAuthButtons";
 import { getSessionUser } from "@/lib/auth";
+import { enabledOAuthProviders, oauthErrorMessage } from "@/lib/oauth";
 import { safeNext } from "@/lib/paths";
 import { redirect } from "next/navigation";
 
@@ -17,6 +19,7 @@ export default async function LoginPage({
 
   const sp = await searchParams;
   const next = safeNext(sp.next) ?? undefined;
+  const providers = enabledOAuthProviders();
   const banner = sp.reset === "done"
     ? "Password updated — sign in with your new password."
     : sp.deleted === "1"
@@ -36,7 +39,12 @@ export default async function LoginPage({
         </div>
       )}
 
-      <AuthForm mode="login" next={next} />
+      <AuthForm
+        mode="login"
+        next={next}
+        providerError={oauthErrorMessage(sp.oauth)}
+        socialSignIn={providers.length ? <OAuthButtons providers={providers} next={next} /> : undefined}
+      />
 
       <p className="text-center text-xs text-muted">
         Protected workspace —{" "}

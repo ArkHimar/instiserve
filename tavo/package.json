@@ -5,10 +5,10 @@
   "description": "Tavo — a focused task and goal management workspace. Make every task count.",
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "prisma generate && next build",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
     "db:push": "prisma db push",
@@ -28,6 +28,7 @@
     "lucide-react": "^1.94.0",
     "next": "16.5.3",
     "nodemailer": "^10.6.7",
+    "oauth4webapi": "^3.8.9",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "zod": "^4.6.7"
