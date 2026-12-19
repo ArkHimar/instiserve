@@ -2,9 +2,21 @@
 
 Tavo is a to-do web app with email/password accounts, private lists, and tasks that sync across devices. Users can create, rename, and delete lists, then add, edit, complete, reopen, and delete tasks. Each list shows its open count. Tavo also supports due dates, priorities, filtering, keyboard and drag-and-drop ordering, dark mode, and optional sharing with separate viewer and editor permissions.
 
-## Try it live
+## Warm-up exercise submission
 
-Open [Tavo on InstiServe](https://instiserve.org/tavo). Choose **Fill demo credentials** on the sign-in page to use `demo@tavo.app` and `TavoDemo!2026`. The demo account has several lists with both open and completed tasks. Use your own account for private tasks.
+- [Live app](https://instiserve.org/tavo)
+- [Public GitHub repository](https://github.com/ArkHimar/instiserve) · [Tavo source folder](https://github.com/ArkHimar/instiserve/tree/docs/design-system-audit/tavo)
+- [README and local setup](#run-locally)
+- [38-second demo video (MP4)](Tavo-demo.mp4)
+
+### Judge demo account
+
+| Sign-in field | Value |
+| --- | --- |
+| Email | `demo@tavo.app` |
+| Password | `TavoDemo!2026` |
+
+On the live sign-in page, select **Fill demo credentials**, then **Log in**. Open **Work priorities** to see both open and completed tasks. The demo account is shared. Use your own account for private tasks.
 
 ## Stack and hosting
 
