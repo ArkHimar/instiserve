@@ -13,7 +13,7 @@ const SESSION_TTL_MS = SESSION_TTL_DAYS * 24 * 60 * 60 * 1000;
 export type SessionUser = Pick<
   User,
   "id" | "email" | "name" | "timezone" | "theme" | "weeklyDigest"
-> & { sessionId: string };
+> & { sessionId: string; hasPassword: boolean };
 
 /* ----------------------------------------------------------- passwords */
 
@@ -115,6 +115,7 @@ export async function getSessionUser(): Promise<SessionUser | null> {
     theme: user.theme,
     weeklyDigest: user.weeklyDigest,
     sessionId: session.id,
+    hasPassword: Boolean(user.passwordHash),
   };
 }
 

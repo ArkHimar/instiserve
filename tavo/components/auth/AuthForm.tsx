@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useActionState, useState, type ReactNode } from "react";
 import { Eye, EyeOff, LogIn, UserPlus } from "lucide-react";
 import { loginAction, signupAction } from "@/actions/auth";
 import type { ActionState } from "@/lib/validation";
@@ -13,9 +13,13 @@ const DEMO_PASSWORD = "TavoDemo!2026";
 export function AuthForm({
   mode,
   next,
+  socialSignIn,
+  providerError,
 }: {
   mode: "login" | "signup";
   next?: string;
+  socialSignIn?: ReactNode;
+  providerError?: string | null;
 }) {
   const isLogin = mode === "login";
   const action = isLogin ? loginAction : signupAction;
@@ -44,12 +48,12 @@ export function AuthForm({
         </p>
       </div>
 
-      {state?.error && (
+      {(state?.error || providerError) && (
         <div
           role="alert"
           className="mb-4 rounded-lg border border-danger/30 bg-danger-soft px-3.5 py-2.5 text-sm font-medium text-danger"
         >
-          {state.error}
+          {state?.error ?? providerError}
         </div>
       )}
 
@@ -182,6 +186,12 @@ export function AuthForm({
           )}
         </button>
       </form>
+
+      {socialSignIn && (
+        <div className="mt-5 space-y-3 border-t border-line pt-4">
+          {socialSignIn}
+        </div>
+      )}
 
       {isLogin && (
         <div className="mt-4 rounded-xl border border-dashed border-line-strong bg-surface-2/60 p-3.5 text-center">

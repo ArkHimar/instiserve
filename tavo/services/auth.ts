@@ -80,7 +80,7 @@ export async function authenticate(
   const user = await db.user.findUnique({
     where: { email: email.trim().toLowerCase() },
   });
-  if (!user) {
+  if (!user?.passwordHash) {
     // run a dummy verify to keep timing similar for unknown emails
     await verifyPassword(
       "$argon2id$v=19$m=19456,t=2,p=1$Y2FubmFiaXNhbGlzdGlj$0000000000000000000000000000000000000000000",
@@ -129,7 +129,7 @@ export async function requestPasswordReset(email: string): Promise<{
   const user = await db.user.findUnique({
     where: { email: email.trim().toLowerCase() },
   });
-  if (!user) return { token: null };
+  if (!user?.passwordHash) return { token: null };
 
   const raw = generateToken();
   await db.passwordResetToken.create({
@@ -189,7 +189,7 @@ export async function changePassword(
   const user = await db.user.findUnique({ where: { id: userId } });
   if (!user) throw new AppError("NOT_FOUND", "Account not found.");
 
-  const ok = await verifyPassword(user.passwordHash, currentPassword);
+  const ok = user.passwordHash && await verifyPassword(user.passwordHash, currentPassword);
   if (!ok) {
     throw new AppError("VALIDATION", "Your current password is incorrect.");
   }

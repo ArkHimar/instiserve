@@ -42,6 +42,19 @@ npm run dev -- --port 3157
 
 Open [localhost:3157](http://localhost:3157). For a production-style build, use `npm run build` and `npm start -- --port 3157`. Set `BASE_PATH=/tavo` before building if deploying under that path.
 
+## Google and GitHub sign-in
+
+Create a [Google web OAuth client](https://developers.google.com/identity/protocols/oauth2/web-server) and a [GitHub OAuth app](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app). Set the callback URLs exactly as shown.
+
+| Provider | Production callback | Local callback |
+| --- | --- | --- |
+| Google | `https://instiserve.org/tavo/oauth/google/callback` | `http://localhost:3157/oauth/google/callback` |
+| GitHub | `https://instiserve.org/tavo/oauth/github/callback` | `http://localhost:3157/oauth/github/callback` |
+
+Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` for Google, and `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` for GitHub. Use `.env` locally or production environment variables in the Tavo Vercel project. Set `APP_URL=https://instiserve.org` and `BASE_PATH=/tavo` in production. Apply the updated Prisma schema before deploying an app with either provider enabled.
+
+The sign-in and sign-up pages show providers once configured. New accounts need a verified provider email. Existing users can sign in as usual, then connect a provider with the same verified email under **Settings → Security**. The shared judge account uses the demo password.
+
 ## Checks
 
 ```bash
@@ -55,5 +68,5 @@ Point `TEST_DATABASE_URL` at a separate, disposable database. The integration te
 ## Known limitations
 
 - Rate limits are per process. A multi-instance deployment would need a shared rate limiter.
-- Password-reset emails require `SMTP_URL`. The app logs reset URLs on the server, so restrict log access. Google and GitHub sign-in are not enabled.
+- Password-reset emails for password-based accounts require `SMTP_URL`. The app logs reset URLs on the server, so restrict log access.
 - Schema setup uses `prisma db push`. This copy does not include a versioned migration history.

@@ -14,7 +14,7 @@ model User {
   id           String    @id @default(cuid())
   email        String    @unique
   name         String?
-  passwordHash String
+  passwordHash String?
   timezone     String    @default("UTC")
   theme        String    @default("system")
   weeklyDigest Boolean   @default(true)
@@ -26,6 +26,18 @@ model User {
   items        TavoItem[]
   shares       ListShare[]           @relation("ShareRecipient")
   resetTokens  PasswordResetToken[]
+  oauthAccounts OAuthAccount[]
+}
+
+model OAuthAccount {
+  provider String
+  subject  String
+  userId   String
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([provider, subject])
+  @@unique([userId, provider])
 }
 
 model Session {
