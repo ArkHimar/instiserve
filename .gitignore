@@ -43,3 +43,4 @@ recsom_env
 *.air
 *.ipa
 *.apk
+static/js/pages/
